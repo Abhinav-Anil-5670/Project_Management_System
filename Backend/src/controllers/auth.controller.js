@@ -329,7 +329,6 @@ const resetForgotPassword = asyncHandler(async (req,res)=>{
 })
 
 //change password for the logged user
-
 const changeCurrentPassword = asyncHandler(async (req,res)=>{
 
     const {oldPassword, newPassword} = req.body
