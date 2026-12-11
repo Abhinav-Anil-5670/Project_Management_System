@@ -141,4 +141,39 @@ const currentUser = asyncHandler(async (req, res) => {
             new ApiResponse(200, req.user, "User fetched successfully")
         )
 })
-export {registerUser,loginUser, logoutUser, currentUser}
+
+const verifyEmail = asyncHandler(async (req, res) => {
+    const { verificationToken } = req.params
+
+    if (!verificationToken) {
+        throw new ApiError(400, "Email verification token is missing");
+    }
+
+    let hashedToken = crypto.createHash("sha256").update(verificationToken).digest("hex");
+
+    const user = await User.findOne({
+        emailVerificationToken: hashedToken,
+        emailVerificationExpiry: { $gt: Date.now() }
+    })
+
+    if (!user) {
+        throw new ApiError(400, "Token is invalid or has expired")
+    }
+
+    user.emailVerificationToken = undefined;
+    user.emailVerificationExpiry = undefined
+
+    user.isEmailVerified = true;
+    await user.save({ validateBeforeSave: false })
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(200, { isEmailVerified: true }, "Email verified successfully")
+        )
+})
+
+
+
+// const currentUser = asyncHandler(async (req,res)=>{})
+export {registerUser,loginUser, logoutUser, currentUser, verifyEmail}
