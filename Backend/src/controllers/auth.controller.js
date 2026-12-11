@@ -296,6 +296,38 @@ const forgotPasswordRequest = asyncHandler(async (req,res)=>{
     )
 })
 
+//to change the password from the email sent using the forgotPasswordRequest API (non logged in user)
+const resetForgotPassword = asyncHandler(async (req,res)=>{
+
+    const {resetToken} = req.params;
+    const {newPassword} = req.body
+
+    let hashedToken = crypto.createHash("sha256").update(resetToken).digest("hex")
+
+    const user = await User.findOne({
+        forgotPasswordToken : hashedToken,
+        forgotPasswordExpiry : {$gt: Date.now()}
+    })
+
+    if(!user){
+        throw new ApiError(489, "Token is invalid or expired")
+    }
+
+    user.forgotPasswordExpiry = undefined;
+    user.forgotPasswordToken = undefined
+
+    //automatically hashed from the method from the userModel file
+    user.password = newPassword
+
+    await user.save({validateBeforeSave : false})
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200,{}, "Password reset successfully")
+    )
+})
+
 // const currentUser = asyncHandler(async (req,res)=>{})
 export {registerUser,loginUser, logoutUser, currentUser,
-     verifyEmail, resendEmailVerification, refreshAccessToken, forgotPasswordRequest}
+     verifyEmail, resendEmailVerification, refreshAccessToken, forgotPasswordRequest, resetForgotPassword}
