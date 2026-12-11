@@ -2,7 +2,7 @@ import {asyncHandler} from '../utils/async-handler.js'
 import {ApiError} from '../utils/api-error.js'
 import {ApiResponse} from '../utils/api-response.js'
 import {User} from '../models/user.model.js'
-import { sendEmail, emailVerificationMaingenContent } from '../utils/mail.js'
+import { sendEmail, emailVerificationMaingenContent, forgotPasswordMaingenContent } from '../utils/mail.js'
 import jwt from 'jsonwebtoken'
 
 const generateAccessAndRefreshTokens = async (userId) => {
@@ -261,5 +261,41 @@ const refreshAccessToken = asyncHandler(async (req,res)=>{
 
 })
 
+//just the email to send email to change the password
+const forgotPasswordRequest = asyncHandler(async (req,res)=>{
+    const {email} = req.body
+
+    const user = await User.findOne({email})
+
+    if(!user){
+        throw new ApiError(404, "User does not exists",[])
+    }
+
+    const {unhashedToken, hashedToken, tokenExpiry} = user.generateTemporaryToken();
+
+    user.forgotPasswordToken = hashedToken;
+    user.forgotPasswordExpiry = tokenExpiry;
+
+    await user.save({validateBeforeSave : false})
+
+    await sendEmail({
+        email: user?.email,
+        subject: "Reset your password request",
+        mailgenContent: forgotPasswordMaingenContent(
+            user.username,
+            `${process.env.FORGOT_PASWORD_REDIRECT_URL}/${unhashedToken}`
+        )
+    })
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200, {}, "Email to reset your password has been sent"
+        )
+    )
+})
+
 // const currentUser = asyncHandler(async (req,res)=>{})
-export {registerUser,loginUser, logoutUser, currentUser, verifyEmail, resendEmailVerification, refreshAccessToken}
+export {registerUser,loginUser, logoutUser, currentUser,
+     verifyEmail, resendEmailVerification, refreshAccessToken, forgotPasswordRequest}
