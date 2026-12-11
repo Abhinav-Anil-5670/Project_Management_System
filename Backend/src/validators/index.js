@@ -45,4 +45,4 @@ const userForgotPasswordValidator = () =>{
     ]
 }
 
-export { userRegisterValidator, userLoginValidator,userChangeCurrentPasswordValidator }    
+export { userRegisterValidator, userLoginValidator,userChangeCurrentPasswordValidator, userForgotPasswordValidator }    
