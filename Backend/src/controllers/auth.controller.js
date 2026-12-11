@@ -173,7 +173,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
         )
 })
 
-const resenrEmailVerification = asyncHandler(async (req,res)=>{
+const resendEmailVerification = asyncHandler(async (req,res)=>{
 
     const user = await User.findId(req.user?._Id)
 
@@ -210,4 +210,4 @@ const resenrEmailVerification = asyncHandler(async (req,res)=>{
 
 
 // const currentUser = asyncHandler(async (req,res)=>{})
-export {registerUser,loginUser, logoutUser, currentUser, verifyEmail, resenrEmailVerification}
+export {registerUser,loginUser, logoutUser, currentUser, verifyEmail, resendEmailVerification}
