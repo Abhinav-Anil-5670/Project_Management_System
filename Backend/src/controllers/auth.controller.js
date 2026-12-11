@@ -3,6 +3,7 @@ import {ApiError} from '../utils/api-error.js'
 import {ApiResponse} from '../utils/api-response.js'
 import {User} from '../models/user.model.js'
 import { sendEmail, emailVerificationMaingenContent } from '../utils/mail.js'
+import jwt from 'jsonwebtoken'
 
 const generateAccessAndRefreshTokens = async (userId) => {
     try {
@@ -208,6 +209,57 @@ const resendEmailVerification = asyncHandler(async (req,res)=>{
         )
 })
 
+//Without a refresh token, the user would have to log in again every 15 minutes.
+//Instead, we use the refresh token to silently generate a new access token without requiring the user's password again.
+const refreshAccessToken = asyncHandler(async (req,res)=>{
+    const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken
+
+    if(!incomingRefreshToken){
+        throw new ApiError(401, "Unauthorized access")
+    }
+
+    try{
+        const decodedUser = jwt.verify(incomingRefreshToken, process.env.REFRESH_TOKEN_SECRET)
+
+        const user = await User.findById(decodedUser?._id)
+
+        if(!user){
+            throw new ApiError(401, "Invalid refresh token");
+        }
+
+        if(incomingRefreshToken !== user?.refreshToken){
+            throw new ApiError(401, "Refresh token expired");
+        }
+
+        const options = {
+            httpOnly : true,
+            secure : true
+        }
+
+        const {accessToken, refreshToken : newRefreshToken} = await generateAccessAndRefreshTokens(user._id);
+
+        user.refreshToken = newRefreshToken;
+        await user.save()
+
+        return res.status(200)
+        .cookie("accessToken", accessToken, options)
+        .cookie("refreshToken", newRefreshToken, options)
+        .json(
+            new ApiResponse(200, 
+                
+                {accessToken ,refreshToken : newRefreshToken}
+            ,
+                "Access token refreshed"
+            )
+        )
+
+    }
+
+    catch(err){
+        throw new ApiError(401, "Invalid refresh token")
+    }
+
+})
 
 // const currentUser = asyncHandler(async (req,res)=>{})
-export {registerUser,loginUser, logoutUser, currentUser, verifyEmail, resendEmailVerification}
+export {registerUser,loginUser, logoutUser, currentUser, verifyEmail, resendEmailVerification, refreshAccessToken}
