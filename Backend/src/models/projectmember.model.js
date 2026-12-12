@@ -1,6 +1,6 @@
 import mongoose , {Schema} from "mongoose"
 
-import {AAvailableUserRole, UserRolesEnum} from "../utils/constants.js"
+import {AvailableUserRole, UserRolesEnum} from "../utils/constants.js"
 
 const projectMemberSchema = new Schema({
     user : {
@@ -15,9 +15,9 @@ const projectMemberSchema = new Schema({
     },
     role : {
         type : String,
-        enum : AAvailableUserRole,
+        enum : AvailableUserRole,
         default : UserRolesEnum.MEMBER
     }
-})
+},{timestamps : true})
 
 export const ProjectMember = mongoose.model('ProjectMember', projectMemberSchema)
