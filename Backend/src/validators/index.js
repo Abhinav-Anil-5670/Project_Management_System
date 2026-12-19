@@ -50,5 +50,14 @@ const userResetForgotPasswordValidator = () =>{
         body("newPassword").notEmpty().withMessage("Password is required")
     ];
 }
+
+const createProjectValidator = () =>{
+    return [
+        body("name").notEmpty().withMessage("Name is required"),
+        body("description").optional()
+    ]
+}
+
 export { userRegisterValidator, userLoginValidator,userChangeCurrentPasswordValidator, 
-    userForgotPasswordValidator, userResetForgotPasswordValidator }    
+    userForgotPasswordValidator, userResetForgotPasswordValidator,
+    createProjectValidator }    
