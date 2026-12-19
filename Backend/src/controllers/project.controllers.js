@@ -266,9 +266,9 @@ const updateMemberRole = asyncHandler(async(req,res)=>{
         user : new mongoose.Types.ObjectId(userId)
     })
 
-    if(!projectMember.includes(newRole)){
-        throw new ApiError(400, "Project Member not found")
-    }
+    if (!projectMember) {
+    throw new ApiError(404, "Project Member not found")
+}
 
     projectMember =  await ProjectMember.findByIdAndUpdate(
         projectMember._id,
@@ -278,17 +278,37 @@ const updateMemberRole = asyncHandler(async(req,res)=>{
         {new : true}
     )
 
-    if(!projectMember.includes(newRole)){
-        throw new ApiError(400, "Project Member not found")
-    }
+    if (!projectMember) {
+    throw new ApiError(404, "Project Member not found")
+}
 
     return res
         .status(200)
         .json(new ApiResponse(200, projectMember, "Project member role updated successfully"))
 })
 
-const deleteMember = asyncHandler(async(req,res)=>{
-    //test
+const deleteMember = asyncHandler(async (req, res) => {
+
+    const { projectId, userId } = req.params
+
+    const projectMember = await ProjectMember.findOneAndDelete({
+        project: new mongoose.Types.ObjectId(projectId),
+        user: new mongoose.Types.ObjectId(userId)
+    })
+
+    if (!projectMember) {
+        throw new ApiError(404, "Project member not found")
+    }
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                projectMember,
+                "Project member deleted successfully"
+            )
+        )
 })
 
 export {
