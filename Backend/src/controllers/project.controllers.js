@@ -7,68 +7,79 @@ import {ProjectMember} from '../models/projectmember.model.js'
 import mongoose from 'mongoose'
 import { UserRolesEnum } from '../utils/constants.js'
 
-const getProjects = asyncHandler(async(req,res)=>{
-    
-    const projects = await ProjectMember.aggregate(
+const getProjects = asyncHandler(async (req, res) => {
+
+    const projects = await ProjectMember.aggregate([
         
-        [
-            //pipeline - 1
-            {
-                $match : {
-                    user : new mongoose.Types.ObjectId(req.user._id)
-                },
-            },
-            {
-                $lookup : {
-                    from : "projects",
-                    localField : "projects",
-                    foreignField : "_id",
-                    as : "projects",
-                    pipeline : [
-                        {
-                            $lookup : {
-                                from : "projectmembers",
-                                localField : "_id",
-                                foreignField : "projects",
-                                as : "projectmembers",
-                            },
-                        },
-                        {
-                            $addFields : {
-                                members : {
-                                    $size : "$projectmembers"
-                                }
+        // Stage 1: Find all projects the logged-in user belongs to
+        {
+            $match: {
+                user: new mongoose.Types.ObjectId(req.user._id)
+            }
+        },
+
+        // Stage 2: Fetch the actual project details
+        {
+            $lookup: {
+                from: "projects",
+                localField: "project",
+                foreignField: "_id",
+                as: "project",
+
+                pipeline: [
+                    
+                    // Find all members belonging to this project
+                    {
+                        $lookup: {
+                            from: "projectmembers",
+                            localField: "_id",
+                            foreignField: "project",
+                            as: "projectmembers"
+                        }
+                    },
+
+                    // Count the total number of members
+                    {
+                        $addFields: {
+                            members: {
+                                $size: "$projectmembers"
                             }
                         }
-                    ]
-                }
-            },
-            {
-                $unwind : "$project",
-            },
-            {
-                $project : {
-                    project : {
-                        _id : 1,
-                        name : 1,
-                        description : 1,
-                        members : 1,
-                        createdAt : 1,
-                        createdBy : 1,
-
-                    },
-                    role : 1, 
-                    _id : 0
-                }
+                    }
+                ]
             }
-        ]
+        },
 
-    )
+        // Stage 3: Convert the project array into an object
+        {
+            $unwind: "$project"
+        },
+
+        // Stage 4: Select the required fields
+        {
+            $project: {
+                project: {
+                    _id: 1,
+                    name: 1,
+                    description: 1,
+                    members: 1,
+                    createdAt: 1,
+                    createdBy: 1
+                },
+                role: 1,
+                _id: 0
+            }
+        }
+    ]);
 
     return res.status(200).json(
-        new ApiResponse(200, projects, "Project fetched successfully")
-    )
-})
+        new ApiResponse(
+            200,
+            projects,
+            "Projects fetched successfully"
+        )
+    );
+});
 
 const getProjectsById = asyncHandler(async(req,res)=>{
     //test
