@@ -24,7 +24,7 @@ app.use(cors({
 
 import healthCheckRouter from "./routes/healthcheck.route.js"
 import authrouter from './routes/auth.routes.js'
-import projectrouter from './routes/projecr.routes.js'
+import projectrouter from './routes/project.routes.js'
 
 app.use('/api/v1/healthcheck', healthCheckRouter)
 app.use('/api/v1/auth', authrouter)
