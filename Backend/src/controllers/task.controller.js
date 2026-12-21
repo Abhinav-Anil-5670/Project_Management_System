@@ -248,8 +248,30 @@ const deleteTask = asyncHandler(async (req, res) => {
         )
 })
 
-const createSubTask = asyncHandler(async(req,res)=>{
-    
+const createSubTask = asyncHandler(async (req, res) => {
+    const { projectId, taskId } = req.params
+    const { title } = req.body
+
+    const task = await Task.findOne({
+        _id: taskId,
+        project: projectId
+    })
+
+    if (!task) {
+        throw new ApiError(404, "Task not found")
+    }
+
+    const subtask = await Subtask.create({
+        title,
+        tasks: task._id,
+        createdBy: req.user._id
+    })
+
+    return res
+        .status(201)
+        .json(
+            new ApiResponse(201, subtask, "Subtask created successfully")
+        )
 })
 
 const updateubTask = asyncHandler(async(req,res)=>{
