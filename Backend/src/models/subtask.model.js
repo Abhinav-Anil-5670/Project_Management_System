@@ -6,10 +6,10 @@ const subTaskSchema = new Schema({
         required : true,
         trim : true
     },
-    tasks : {
-        type : Schema.Types.ObjectId,
-        red : "Task",
-        required : true
+    tasks: {
+        type: Schema.Types.ObjectId,
+        ref: "Task",
+        required: true
     },
     isCompleted : {
         type : Boolean,
